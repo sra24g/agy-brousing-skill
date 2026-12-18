@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="24" viewBox="0 0 20 24" fill="none" overflow="visible" aria-hidden="true">
+  <defs>
+    <filter id="beacon-glow" x="-60%" y="-50%" width="240%" height="230%" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="0" stdDeviation="2.1" flood-color="#ff4fa3" flood-opacity="0.88"/>
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2.8" flood-color="#ff1493" flood-opacity="0.55"/>
+    </filter>
+    <linearGradient id="arrow-fill" x1="2" y1="2" x2="15" y2="19" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#140510"/>
+      <stop offset="55%" stop-color="#080207"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </linearGradient>
+  </defs>
+  <!-- Anchor tip is precisely at (1.5, 1.5) in the 20x24 CSS pixel viewBox (CS Antigravity Pink style) -->
+  <g filter="url(#beacon-glow)">
+    <path
+      d="M1.5 1.5 L6.2 18.2 Q8.3 13.8 10.2 12.6 Q12.6 11.4 16.0 10.8 Z"
+      fill="url(#arrow-fill)"
+      stroke="#ff4fa3"
+      stroke-width="2.1"
+      stroke-linejoin="round"
+      stroke-linecap="round"
+    />
+  </g>
+</svg>

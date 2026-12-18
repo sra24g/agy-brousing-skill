@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AGY Browser Local Demo</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f7fb;
+        --surface: #ffffff;
+        --border: #cfd8e3;
+        --text: #0f172a;
+        --muted: #475569;
+        --accent: #0284c7;
+        --accent-soft: #e0f2fe;
+        --danger: #b91c1c;
+        --ok: #047857;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b1220;
+          --surface: #111a2c;
+          --border: #2a3a56;
+          --text: #e2e8f0;
+          --muted: #94a3b8;
+          --accent: #38bdf8;
+          --accent-soft: #0c2c44;
+          --danger: #f87171;
+          --ok: #34d399;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+      }
+      main {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 24px 20px 120px;
+      }
+      header {
+        margin-bottom: 20px;
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: 1.65rem;
+      }
+      .subtitle {
+        margin: 0;
+        color: var(--muted);
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 18px;
+        margin-bottom: 18px;
+      }
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 220px auto;
+        gap: 12px;
+        align-items: end;
+      }
+      label {
+        display: block;
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-bottom: 6px;
+      }
+      input[type="text"],
+      input[type="search"],
+      input[type="password"],
+      select {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        font-size: 0.95rem;
+      }
+      button {
+        padding: 10px 16px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.primary {
+        background: var(--accent);
+        color: #ffffff;
+        border-color: var(--accent);
+      }
+      @media (prefers-color-scheme: dark) {
+        button.primary {
+          color: #06131f;
+        }
+      }
+      .status-box {
+        margin-top: 12px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: var(--accent-soft);
+        font-weight: 600;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 14px;
+      }
+      .hover-zone {
+        position: relative;
+        display: inline-block;
+        padding: 10px 14px;
+        border-radius: 8px;
+        border: 1px dashed var(--accent);
+      }
+      .tooltip {
+        display: none;
+        margin-top: 8px;
+        padding: 6px 10px;
+        border-radius: 6px;
+        background: var(--accent);
+        color: #ffffff;
+        font-size: 0.85rem;
+      }
+      .hover-zone.hovered .tooltip {
+        display: inline-block;
+      }
+      .drag-area {
+        display: flex;
+        gap: 18px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      #drag-source {
+        padding: 10px 14px;
+        border-radius: 8px;
+        background: var(--accent);
+        color: #06131f;
+        font-weight: 700;
+        user-select: none;
+        cursor: grab;
+      }
+      #drop-zone {
+        min-width: 220px;
+        min-height: 54px;
+        padding: 12px;
+        border-radius: 8px;
+        border: 2px dashed var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #drop-zone.over {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+      .nested-scroll {
+        height: 140px;
+        overflow-y: auto;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px;
+      }
+      .nested-spacer {
+        height: 280px;
+      }
+      .obstruct-wrap {
+        position: relative;
+        display: inline-block;
+      }
+      #obstruction-overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(185, 28, 28, 0.86);
+        color: #ffffff;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+      #obstruction-overlay.hidden {
+        display: none;
+      }
+      .moving-lane {
+        position: relative;
+        height: 56px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        margin-top: 8px;
+      }
+      #moving-btn {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+      }
+      .below-fold-spacer {
+        height: 820px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--muted);
+        border-left: 2px dashed var(--border);
+        margin: 24px 0 24px 12px;
+        padding-left: 16px;
+      }
+      #event-log {
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 0.82rem;
+        max-height: 140px;
+        overflow-y: auto;
+        white-space: pre-wrap;
+        background: var(--bg);
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>AGY Browser Local Demo</h1>
+        <p class="subtitle">
+          Offline test fixture for search, Unicode Bangla typing, hover, double click, drag-and-drop, scrolling, frames, obstruction, and cancellation.
+        </p>
+      </header>
+
+      <section class="card" aria-labelledby="search-heading">
+        <h2 id="search-heading">Place Search</h2>
+        <form id="search-form" novalidate>
+          <div class="form-row">
+            <div>
+              <label for="search-input">Search</label>
+              <input id="search-input" name="query" type="search" placeholder="Search city or place..." autocomplete="off" />
+            </div>
+            <div>
+              <label for="category-select">Category</label>
+              <select id="category-select" name="category">
+                <option value="">Select category</option>
+                <option value="City">City</option>
+                <option value="District">District</option>
+                <option value="River">River</option>
+                <option value="Landmark">Landmark</option>
+              </select>
+            </div>
+            <button id="search-btn" class="primary" type="submit">Search</button>
+          </div>
+          <p style="margin: 12px 0 0;">
+            <label style="display: inline-flex; gap: 8px; align-items: center; font-weight: 500; margin: 0;">
+              <input id="agree-check" type="checkbox" />
+              Include local archive entries
+            </label>
+          </p>
+        </form>
+        <div id="result" class="status-box" role="status" aria-live="polite">No search submitted yet.</div>
+      </section>
+
+      <section class="card">
+        <h2>Interactive Controls</h2>
+        <div class="grid-2">
+          <div>
+            <h3>Hover &amp; Double Click</h3>
+            <div id="hover-target" class="hover-zone" tabindex="0" role="region" aria-label="Hover preview zone">
+              Hover over me
+              <div id="hover-tooltip" class="tooltip">Hover verified</div>
+            </div>
+            <p>
+              <button id="dblclick-target" type="button">Double Click Counter</button>
+              <span id="dblclick-count" aria-live="polite">0</span>
+            </p>
+          </div>
+          <div>
+            <h3>Drag and Drop</h3>
+            <div class="drag-area">
+              <div id="drag-source" draggable="true" role="button" tabindex="0" aria-label="Beacon item">Beacon item</div>
+              <div id="drop-zone" role="region" tabindex="0" aria-label="Drop target">
+                <span id="drop-status">Drop here</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Target Safety Checks</h2>
+        <div class="grid-2">
+          <div>
+            <h3>Obstructed Button</h3>
+            <div class="obstruct-wrap">
+              <button id="obstructed-btn" type="button">Protected Action</button>
+              <div id="obstruction-overlay">Blocked by overlay</div>
+            </div>
+            <p>
+              <button id="toggle-obstruction-btn" type="button">Toggle overlay</button>
+              <span id="obstructed-status">Clicks: 0</span>
+            </p>
+          </div>
+          <div>
+            <h3>Moving Button</h3>
+            <button id="toggle-moving-btn" type="button">Start moving</button>
+            <div class="moving-lane">
+              <button id="moving-btn" type="button">Catch Me</button>
+            </div>
+            <p id="moving-status">Clicks: 0</p>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top: 12px;">
+          <section aria-label="Profile settings">
+            <h3>Profile</h3>
+            <button id="save-profile-btn" type="button">Save</button>
+            <span id="save-profile-status">Idle</span>
+          </section>
+          <section aria-label="Billing settings">
+            <h3>Billing</h3>
+            <button id="save-billing-btn" type="button">Save</button>
+            <span id="save-billing-status">Idle</span>
+          </section>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Sensitive Fields (Must Be Redacted &amp; Blocked)</h2>
+        <div class="grid-2">
+          <div>
+            <label for="demo-password">Demo Password</label>
+            <input id="demo-password" type="password" value="should-never-be-read" autocomplete="current-password" />
+          </div>
+          <div>
+            <label for="demo-otp">One-time Code</label>
+            <input id="demo-otp" type="text" value="123456" autocomplete="one-time-code" />
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Same-Origin Frame &amp; Navigation</h2>
+        <div class="grid-2">
+          <div>
+            <iframe
+              id="demo-frame"
+              title="Inner demo frame"
+              style="width: 100%; height: 96px; border: 1px solid var(--border); border-radius: 8px;"
+              srcdoc="<!doctype html><html><body style='font-family:sans-serif;margin:12px;'><button id='frame-btn' type='button' onclick=&quot;document.getElementById('frame-status').textContent='Frame clicked'&quot;>Frame Action</button> <span id='frame-status'>Waiting</span></body></html>"
+            ></iframe>
+          </div>
+          <div>
+            <p style="margin-top: 0;">
+              <a id="nav-page2" href="#section-two">Jump to Section Two</a>
+            </p>
+            <button id="cancel-target" type="button">Delayed Target</button>
+            <span id="cancel-click-count">0</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Nested Scroll Container</h2>
+        <div id="nested-scroll" class="nested-scroll" role="region" aria-label="Nested scroll region">
+          <p>Scroll inside this panel to reach the hidden button.</p>
+          <div class="nested-spacer"></div>
+          <button id="nested-btn" type="button">Nested Action</button>
+          <span id="nested-status">Not clicked</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Event Telemetry</h2>
+        <div id="event-log" aria-live="off">Ready.</div>
+      </section>
+
+      <div class="below-fold-spacer">Scroll down to test off-screen targeting.</div>
+
+      <section id="section-two" class="card">
+        <h2>Below The Fold</h2>
+        <button id="scrolled-btn" class="primary" type="button">Confirm Below Fold</button>
+        <span id="scrolled-status">Pending</span>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        const logEl = document.getElementById("event-log");
+        const logs = [];
+        function pushLog(msg) {
+          logs.push(msg);
+          if (logs.length > 24) logs.shift();
+          logEl.textContent = logs.join("\n");
+        }
+
+        const form = document.getElementById("search-form");
+        const searchInput = document.getElementById("search-input");
+        const categorySelect = document.getElementById("category-select");
+        const resultEl = document.getElementById("result");
+        form.addEventListener("submit", function (event) {
+          event.preventDefault();
+          const query = searchInput.value.trim();
+          const category = categorySelect.value.trim();
+          resultEl.textContent = query && category ? query + " - " + category : query || category || "Empty query";
+          pushLog("submit trusted=" + event.isTrusted + " result=" + resultEl.textContent);
+        });
+
+        const hoverTarget = document.getElementById("hover-target");
+        hoverTarget.addEventListener("mouseenter", function (event) {
+          hoverTarget.classList.add("hovered");
+          pushLog("mouseenter trusted=" + event.isTrusted);
+        });
+        hoverTarget.addEventListener("mouseleave", function () {
+          hoverTarget.classList.remove("hovered");
+        });
+
+        let dblCount = 0;
+        document.getElementById("dblclick-target").addEventListener("dblclick", function (event) {
+          dblCount += 1;
+          document.getElementById("dblclick-count").textContent = String(dblCount);
+          pushLog("dblclick trusted=" + event.isTrusted + " count=" + dblCount);
+        });
+
+        const dragSource = document.getElementById("drag-source");
+        const dropZone = document.getElementById("drop-zone");
+        const dropStatus = document.getElementById("drop-status");
+        let pointerDragging = false;
+        dragSource.addEventListener("dragstart", function (event) {
+          event.dataTransfer.setData("text/plain", "Beacon item");
+          pushLog("dragstart trusted=" + event.isTrusted);
+        });
+        dragSource.addEventListener("mousedown", function () {
+          pointerDragging = true;
+        });
+        window.addEventListener("mouseup", function (event) {
+          if (!pointerDragging) return;
+          pointerDragging = false;
+          const rect = dropZone.getBoundingClientRect();
+          if (
+            event.clientX >= rect.left &&
+            event.clientX <= rect.right &&
+            event.clientY >= rect.top &&
+            event.clientY <= rect.bottom
+          ) {
+            dropStatus.textContent = "Dropped: Beacon item";
+            pushLog("pointerdrop trusted=" + event.isTrusted);
+          }
+        });
+        dropZone.addEventListener("dragover", function (event) {
+          event.preventDefault();
+          dropZone.classList.add("over");
+        });
+        dropZone.addEventListener("dragleave", function () {
+          dropZone.classList.remove("over");
+        });
+        dropZone.addEventListener("drop", function (event) {
+          event.preventDefault();
+          dropZone.classList.remove("over");
+          const data = event.dataTransfer.getData("text/plain") || "Beacon item";
+          dropStatus.textContent = "Dropped: " + data;
+          pushLog("drop trusted=" + event.isTrusted + " data=" + data);
+        });
+
+        let obstructedClicks = 0;
+        document.getElementById("obstructed-btn").addEventListener("click", function () {
+          obstructedClicks += 1;
+          document.getElementById("obstructed-status").textContent = "Clicks: " + obstructedClicks;
+        });
+        document.getElementById("toggle-obstruction-btn").addEventListener("click", function () {
+          document.getElementById("obstruction-overlay").classList.toggle("hidden");
+        });
+
+        let moving = false;
+        let movingRaf = 0;
+        let movingClicks = 0;
+        const movingBtn = document.getElementById("moving-btn");
+        function tickMove(ts) {
+          if (!moving) return;
+          const x = 8 + Math.round(((Math.sin(ts / 180) + 1) / 2) * 200);
+          movingBtn.style.left = x + "px";
+          movingRaf = requestAnimationFrame(tickMove);
+        }
+        document.getElementById("toggle-moving-btn").addEventListener("click", function (event) {
+          moving = !moving;
+          event.currentTarget.textContent = moving ? "Stop moving" : "Start moving";
+          if (moving) movingRaf = requestAnimationFrame(tickMove);
+          else cancelAnimationFrame(movingRaf);
+        });
+        movingBtn.addEventListener("click", function () {
+          movingClicks += 1;
+          document.getElementById("moving-status").textContent = "Clicks: " + movingClicks;
+        });
+
+        document.getElementById("save-profile-btn").addEventListener("click", function () {
+          document.getElementById("save-profile-status").textContent = "Saved Profile";
+        });
+        document.getElementById("save-billing-btn").addEventListener("click", function () {
+          document.getElementById("save-billing-status").textContent = "Saved Billing";
+        });
+
+        let cancelClicks = 0;
+        document.getElementById("cancel-target").addEventListener("click", function (event) {
+          cancelClicks += 1;
+          document.getElementById("cancel-click-count").textContent = String(cancelClicks);
+          pushLog("cancel-target click trusted=" + event.isTrusted + " count=" + cancelClicks);
+        });
+
+        document.getElementById("nested-btn").addEventListener("click", function () {
+          document.getElementById("nested-status").textContent = "Nested clicked";
+          pushLog("nested-btn clicked");
+        });
+
+        document.getElementById("scrolled-btn").addEventListener("click", function () {
+          document.getElementById("scrolled-status").textContent = "Confirmed";
+          pushLog("scrolled-btn clicked");
+        });
+
+        document.addEventListener("keydown", function (event) {
+          if (event.target === searchInput) {
+            pushLog("keydown key=" + event.key + " trusted=" + event.isTrusted);
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

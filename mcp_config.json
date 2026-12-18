@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "beacon-cursor": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/server/index.js"
+      ],
+      "env": {
+        "BEACON_CURSOR_DATA_DIR": "${PLUGIN_DATA}",
+        "BEACON_CURSOR_PORT": "47823"
+      }
+    }
+  }
+}
